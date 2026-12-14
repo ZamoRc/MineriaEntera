@@ -29,6 +29,15 @@ const MINERAL_TYPES = [
 const SLIDER_MIN = -12;
 const SLIDER_MAX = 12;
 
+const PLAYER_COLORS = [
+  { name: "Ámbar", hex: "#f59e0b", bg: "rgba(245, 158, 11, 0.18)" },   // Jugador 1
+  { name: "Cian", hex: "#06b6d4", bg: "rgba(6, 182, 212, 0.18)" },     // Jugador 2
+  { name: "Esmeralda", hex: "#10b981", bg: "rgba(16, 185, 129, 0.18)" }, // Jugador 3
+  { name: "Fucsia", hex: "#ec4899", bg: "rgba(236, 72, 153, 0.18)" },  // Jugador 4
+  { name: "Violeta", hex: "#a855f7", bg: "rgba(168, 85, 247, 0.18)" }, // Jugador 5
+  { name: "Coral", hex: "#f43f5e", bg: "rgba(244, 63, 94, 0.18)" }     // Jugador 6
+];
+
 // Estado global de la partida
 const state = {
   mode: "solo", // "solo" | "multi"
@@ -115,7 +124,8 @@ function initGame() {
 
   state.players = Array.from({ length: numPlayers }, (_, idx) => ({
     name: state.mode === "solo" ? "Operador Minero" : `Jugador ${idx + 1}`,
-    score: 0
+    score: 0,
+    color: PLAYER_COLORS[idx % PLAYER_COLORS.length]
   }));
 
   state.currentPlayerIdx = 0;
@@ -318,8 +328,11 @@ function showEndScreen() {
   rankingEl.innerHTML = sorted
     .map(
       (p, i) => `
-      <div class="rank-row">
-        <span>#${i + 1} ${p.name}</span>
+      <div class="rank-row" style="border-left: 4px solid ${p.color.hex};">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <span class="player-dot" style="background:${p.color.hex}"></span>
+          #${i + 1} ${p.name}
+        </span>
         <span>⛏️ ${p.score} minerales</span>
       </div>
     `
@@ -338,23 +351,38 @@ function updateLog(message) {
 }
 
 function renderAll(calibratedIndex = -1) {
+  const activePlayer = getCurrentPlayer();
+
   // Contadores superiores
   const activeCardsCount = state.drills.filter((d) => d.card !== null).length;
   document.getElementById("deck-counter").textContent = `Vetas en juego/mazo: ${state.deck.length + activeCardsCount}`;
   document.getElementById("turn-counter").textContent = `Turno: ${state.turnNumber}`;
-  document.getElementById("active-player-name").textContent = getCurrentPlayer().name;
 
-  // Marcador de jugadores
+  // Nombre y color del jugador en turno
+  const playerNameEl = document.getElementById("active-player-name");
+  playerNameEl.textContent = activePlayer.name;
+  playerNameEl.style.color = activePlayer.color.hex;
+
+  // Borde dinámico de la bitácora según el jugador en turno
+  document.getElementById("action-log").style.borderLeftColor = activePlayer.color.hex;
+
+  // Marcador de jugadores con su color individual
   const scoreboard = document.getElementById("scoreboard");
   scoreboard.innerHTML = state.players
-    .map(
-      (p, idx) => `
-      <div class="player-chip ${idx === state.currentPlayerIdx ? "active-turn" : ""}">
-        <span>${p.name}</span>
-        <span class="score-badge">${p.score}</span>
-      </div>
-    `
-    )
+    .map((p, idx) => {
+      const isTurn = idx === state.currentPlayerIdx;
+      const chipStyle = isTurn
+        ? `border-color: ${p.color.hex}; background: ${p.color.bg}; box-shadow: 0 0 12px ${p.color.bg};`
+        : `border-color: ${p.color.hex}66;`;
+
+      return `
+        <div class="player-chip ${isTurn ? "active-turn" : ""}" style="${chipStyle}">
+          <span class="player-dot" style="background:${p.color.hex}"></span>
+          <span>${p.name}</span>
+          <span class="score-badge" style="background:${p.color.hex}; color:#0f172a;">${p.score}</span>
+        </div>
+      `;
+    })
     .join("");
 
   renderDrills(calibratedIndex);

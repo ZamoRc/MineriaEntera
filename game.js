@@ -268,7 +268,7 @@ function applyAdjustmentToDrill(drillIndex) {
     }, 1500);
   } else {
     updateLog(
-      `🔧 ${player.name} ajustó Perforadora ${drill.id}: de ${formatSigned(prevPos)} a ${formatSigned(nextPos)} (Meta: ${formatSigned(drill.card.target)}).`
+      `🔧 ${player.name} ajustó Perforadora ${drill.id}: [${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)} (Meta: ${formatSigned(drill.card.target)}).`
     );
     nextTurn();
   }
@@ -463,6 +463,7 @@ function renderDrills(calibratedIndex = -1) {
     })
     .join("");
 }
+
 // ==========================================
 // TUTORIAL INTERACTIVO PASO A PASO
 // ==========================================
@@ -548,7 +549,6 @@ function renderTutorialStep() {
 }
 
 document.getElementById("btn-open-tutorial-start").addEventListener("click", openTutorial);
-document.getElementById("btn-open-tutorial-game").addEventListener("click", openTutorial);
 document.getElementById("btn-close-tutorial").addEventListener("click", closeTutorial);
 
 document.getElementById("btn-tut-prev").addEventListener("click", () => {

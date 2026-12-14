@@ -250,7 +250,7 @@ function applyAdjustmentToDrill(drillIndex) {
     const extractedMineral = drill.card.mineral.name;
 
     updateLog(
-      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} (${formatSigned(prevPos)} ${formatSigned(state.currentRoll)} = ${formatSigned(nextPos)}) y extrajo ${extractedMineral}.`
+      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} ([${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)}) y extrajo ${extractedMineral}.`
     );
 
     renderAll(drillIndex);

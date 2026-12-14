@@ -56,6 +56,11 @@ const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endModal = document.getElementById("end-modal");
 
+document.getElementById("btn-show-menu").addEventListener("click", () => {
+  document.getElementById("splash-start").classList.add("hidden");
+  document.getElementById("menu-card").classList.remove("hidden");
+});
+
 // Selección de modo en pantalla de inicio
 document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => {

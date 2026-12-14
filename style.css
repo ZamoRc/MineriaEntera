@@ -464,6 +464,25 @@ body {
   min-width: 86px;
 }
 
+.target-box.target-pos {
+  border-color: var(--pos-color);
+  background: var(--pos-bg);
+}
+
+.target-box.target-pos .lbl,
+.target-box.target-pos .val {
+  color: var(--pos-color);
+}
+
+.target-box.target-neg {
+  border-color: var(--neg-color);
+  background: var(--neg-bg);
+}
+
+.target-box.target-neg .lbl,
+.target-box.target-neg .val {
+  color: var(--neg-color);
+}
 .target-box .lbl {
   display: block;
   font-size: 0.68rem;
@@ -493,10 +512,17 @@ body {
   font-size: 0.85rem;
 }
 
+/* Indicador de texto de posición actual */
 .current-pos {
   font-weight: 800;
   font-size: 1rem;
-  color: #38bdf8;
+  color: var(--zero-color);
+}
+.current-pos.pos-val {
+  color: var(--pos-color);
+}
+.current-pos.neg-val {
+  color: var(--neg-color);
 }
 
 .number-line {
@@ -506,6 +532,7 @@ body {
   margin-bottom: 10px;
 }
 
+/* Casillas base del deslizador por zona */
 .tick {
   height: 30px;
   background: #1e293b;
@@ -518,11 +545,62 @@ body {
   color: #64748b;
   position: relative;
   border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.tick.neg-zone {
+  background: rgba(56, 189, 248, 0.08);
+  color: #7dd3fc;
+}
+
+.tick.pos-zone {
+  background: rgba(251, 146, 60, 0.08);
+  color: #fdba74;
 }
 
 .tick.zero-tick {
   background: #334155;
   color: #f8fafc;
+}
+
+/* Borde de meta según signo */
+.tick.target-tick.neg-zone {
+  border-color: var(--neg-color);
+  color: var(--neg-color);
+}
+
+.tick.target-tick.pos-zone {
+  border-color: var(--pos-color);
+  color: var(--pos-color);
+}
+
+/* Ficha activa (posición actual de la perforadora) */
+.tick.active-tick {
+  color: #0f172a;
+  font-weight: 900;
+  transform: scale(1.12);
+  z-index: 2;
+}
+
+.tick.active-tick.neg-zone {
+  background: var(--neg-color);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+}
+
+.tick.active-tick.pos-zone {
+  background: var(--pos-color);
+  box-shadow: 0 0 10px rgba(251, 146, 60, 0.85);
+}
+
+.tick.active-tick.zero-tick {
+  background: var(--zero-color);
+  box-shadow: 0 0 10px rgba(226, 232, 240, 0.8);
+}
+
+.tick.active-tick.matched {
+  background: var(--success-color);
+  color: #0f172a;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.95);
 }
 
 .tick.target-tick {
@@ -539,10 +617,7 @@ body {
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
 }
 
-.tick.active-tick.matched {
-  background: var(--success-color);
-  box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
-}
+
 
 .apply-btn {
   width: 100%;

@@ -53,21 +53,31 @@ body {
   display: none !important;
 }
 
-/* PANTALLA DE INICIO */
+/* PANTALLA DE INICIO CON PORTADA DE FONDO */
 #start-screen {
   justify-content: center;
   align-items: center;
+  background-image: linear-gradient(
+      rgba(9, 13, 22, 0.45),
+      rgba(9, 13, 22, 0.65)
+    ),
+    url("assets/portada.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
 }
 
 .start-card {
-  background: var(--panel-bg);
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 2px solid var(--accent-amber);
   border-radius: 16px;
-  padding: 32px;
-  max-width: 680px;
+  padding: 28px 32px;
+  max-width: 640px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
 }
 
 .badge-mineria {

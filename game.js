@@ -463,3 +463,106 @@ function renderDrills(calibratedIndex = -1) {
     })
     .join("");
 }
+// ==========================================
+// TUTORIAL INTERACTIVO PASO A PASO
+// ==========================================
+const TUTORIAL_STEPS = [
+  {
+    title: "1. Tu Misión en la Mina",
+    body: `
+      <p>Tienes a cargo <strong>4 perforadoras</strong>. Cada una muestra una tarjeta con un mineral (Bornita, Calcopirita, Cobre o Molibdeno) y su <strong>Cota Meta</strong> entre <strong>-10 y +10</strong>.</p>
+      <div class="tut-example-box">
+        <div>🔹 <strong style="color:#38bdf8;">Cotas Negativas (-10 a -1):</strong> Niveles profundos hacia la izquierda del cero.</div>
+        <div style="margin-top:6px;">🔸 <strong style="color:#fb923c;">Cotas Positivas (+1 a +10):</strong> Niveles superiores hacia la derecha del cero.</div>
+      </div>
+    `
+  },
+  {
+    title: "2. El Generador de Impulsos (-3 a +3)",
+    body: `
+      <p>En tu turno, presiona <strong>⚡ GENERAR AJUSTE</strong>. Obtendrás un número entero aleatorio entre <strong>-3 y +3</strong>.</p>
+      <div class="tut-example-box">
+        <div>• Si sale <strong>positivo (+1, +2, +3)</strong>, moverás el deslizador hacia la <strong>derecha</strong>.</div>
+        <div style="margin-top:4px;">• Si sale <strong>negativo (-1, -2, -3)</strong>, retrocederás hacia la <strong>izquierda</strong>.</div>
+        <div style="margin-top:4px;">• Si sale <strong>0</strong> (o ninguna perforadora tiene espacio), el turno pasa automáticamente.</div>
+      </div>
+    `
+  },
+  {
+    title: "3. Suma de Enteros en el Deslizador",
+    body: `
+      <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. La nueva posición se calcula sumando el valor actual más el impulso obtenido:</p>
+      <div class="tut-example-box">
+        <div>Ejemplo 1 (en zona positiva):</div>
+        <span class="tut-math">[+4] + [+3] = +7</span>
+        <div style="margin-top:10px;">Ejemplo 2 (combinando signos):</div>
+        <span class="tut-math" style="color:#fb923c;">[+2] + [-3] = -1</span>
+      </div>
+    `
+  },
+  {
+    title: "4. Extraer Vetas y Ganar Puntos",
+    body: `
+      <p>Cuando la posición del deslizador coincide exactamente con la <strong>Cota Meta</strong> del mineral, ¡la perforadora queda calibrada y ganas <strong>1 punto</strong>!</p>
+      <div class="tut-example-box">
+        <div>⚠️ <strong>Regla clave:</strong> Al aparecer un nuevo mineral en esa perforadora, <strong>el deslizador mantiene su última posición</strong>. Deberás calcular desde ese punto hacia la nueva meta.</div>
+      </div>
+    `
+  }
+];
+
+let currentTutStep = 0;
+const tutorialModal = document.getElementById("tutorial-modal");
+
+function openTutorial() {
+  currentTutStep = 0;
+  renderTutorialStep();
+  tutorialModal.classList.remove("hidden");
+}
+
+function closeTutorial() {
+  tutorialModal.classList.add("hidden");
+}
+
+function renderTutorialStep() {
+  const step = TUTORIAL_STEPS[currentTutStep];
+  const contentEl = document.getElementById("tutorial-step-content");
+  const dotsEl = document.getElementById("tutorial-dots");
+  const prevBtn = document.getElementById("btn-tut-prev");
+  const nextBtn = document.getElementById("btn-tut-next");
+
+  contentEl.innerHTML = `<h2>${step.title}</h2>${step.body}`;
+
+  dotsEl.innerHTML = TUTORIAL_STEPS.map(
+    (_, idx) => `<span class="tut-dot ${idx === currentTutStep ? "active" : ""}"></span>`
+  ).join("");
+
+  prevBtn.disabled = currentTutStep === 0;
+  prevBtn.style.opacity = currentTutStep === 0 ? "0.4" : "1";
+
+  if (currentTutStep === TUTORIAL_STEPS.length - 1) {
+    nextBtn.textContent = "¡Entendido! ✓";
+  } else {
+    nextBtn.textContent = "Siguiente ➡";
+  }
+}
+
+document.getElementById("btn-open-tutorial-start").addEventListener("click", openTutorial);
+document.getElementById("btn-open-tutorial-game").addEventListener("click", openTutorial);
+document.getElementById("btn-close-tutorial").addEventListener("click", closeTutorial);
+
+document.getElementById("btn-tut-prev").addEventListener("click", () => {
+  if (currentTutStep > 0) {
+    currentTutStep--;
+    renderTutorialStep();
+  }
+});
+
+document.getElementById("btn-tut-next").addEventListener("click", () => {
+  if (currentTutStep < TUTORIAL_STEPS.length - 1) {
+    currentTutStep++;
+    renderTutorialStep();
+  } else {
+    closeTutorial();
+  }
+});

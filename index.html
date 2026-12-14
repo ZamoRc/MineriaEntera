@@ -110,6 +110,25 @@
     </div>
   </div>
 
+  <!-- MODAL DE TUTORIAL INTERACTIVO -->
+  <div id="tutorial-modal" class="modal hidden">
+    <div class="modal-content tutorial-card">
+      <div class="tutorial-header">
+        <span class="badge-mineria">GUÍA DE OPERACIÓN</span>
+        <button id="btn-close-tutorial" class="close-icon-btn" title="Cerrar tutorial">✕</button>
+      </div>
+
+      <div id="tutorial-step-content" class="tutorial-body"></div>
+
+      <div class="tutorial-footer">
+        <div id="tutorial-dots" class="tutorial-dots"></div>
+        <div class="tutorial-nav">
+          <button id="btn-tut-prev" class="secondary-btn">⬅ Anterior</button>
+          <button id="btn-tut-next" class="primary-btn" style="padding: 10px 20px; font-size: 0.95rem;">Siguiente ➡</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script src="game.js"></script>
 </body>
 </html>

@@ -26,26 +26,26 @@ const MINERAL_TYPES = [
   }
 ];
 
-const SLIDER_MIN = -12;
-const SLIDER_MAX = 12;
+const SLIDER_MIN = -10;
+const SLIDER_MAX = 10;
 
 const PLAYER_COLORS = [
-  { name: "Ámbar", hex: "#f59e0b", bg: "rgba(245, 158, 11, 0.18)" },   // Jugador 1
-  { name: "Cian", hex: "#06b6d4", bg: "rgba(6, 182, 212, 0.18)" },     // Jugador 2
-  { name: "Esmeralda", hex: "#10b981", bg: "rgba(16, 185, 129, 0.18)" }, // Jugador 3
-  { name: "Fucsia", hex: "#ec4899", bg: "rgba(236, 72, 153, 0.18)" },  // Jugador 4
-  { name: "Violeta", hex: "#a855f7", bg: "rgba(168, 85, 247, 0.18)" }, // Jugador 5
-  { name: "Coral", hex: "#f43f5e", bg: "rgba(244, 63, 94, 0.18)" }     // Jugador 6
+  { name: "Ámbar", hex: "#f59e0b", bg: "rgba(245, 158, 11, 0.18)" },
+  { name: "Cian", hex: "#06b6d4", bg: "rgba(6, 182, 212, 0.18)" },
+  { name: "Esmeralda", hex: "#10b981", bg: "rgba(16, 185, 129, 0.18)" },
+  { name: "Fucsia", hex: "#ec4899", bg: "rgba(236, 72, 153, 0.18)" },
+  { name: "Violeta", hex: "#a855f7", bg: "rgba(168, 85, 247, 0.18)" },
+  { name: "Coral", hex: "#f43f5e", bg: "rgba(244, 63, 94, 0.18)" }
 ];
 
 // Estado global de la partida
 const state = {
-  mode: "solo", // "solo" | "multi"
+  mode: "solo",
   players: [],
   currentPlayerIdx: 0,
   turnNumber: 1,
   deck: [],
-  drills: [], // 4 perforadoras
+  drills: [],
   currentRoll: null,
   hasRolled: false,
   isAnimating: false
@@ -81,18 +81,15 @@ document.getElementById("btn-restart").addEventListener("click", () => {
 
 document.getElementById("btn-roll").addEventListener("click", rollAdjustment);
 
-// Formatear número con signo explícito (+3, -2, 0)
 function formatSigned(num) {
   if (num > 0) return `+${num}`;
   return `${num}`;
 }
 
-// Crear mazo mezclado de tarjetas de minerales con valores objetivos entre -10 y +10
 function buildDeck(totalCards) {
   const deck = [];
   for (let i = 0; i < totalCards; i++) {
     const mineral = MINERAL_TYPES[i % MINERAL_TYPES.length];
-    // Generar objetivo aleatorio entre -10 y 10 (evitando 0 inicial para que requiera ajuste)
     let target = 0;
     while (target === 0) {
       target = Math.floor(Math.random() * 21) - 10;
@@ -103,7 +100,6 @@ function buildDeck(totalCards) {
       target
     });
   }
-  // Mezclar (Fisher-Yates)
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -135,7 +131,6 @@ function initGame() {
   state.hasRolled = false;
   state.isAnimating = false;
 
-  // Inicializar las 4 perforadoras en posición 0
   state.drills = Array.from({ length: 4 }, (_, idx) => ({
     id: idx + 1,
     position: 0,
@@ -163,7 +158,6 @@ function resetRollUI() {
   instruction.textContent = "Presiona el botón para generar un impulso entre -3 y +3.";
 }
 
-// Verifica si existe al menos una perforadora activa que pueda aplicar el impulso sin salirse del rango
 function hasValidMove(rollValue) {
   if (rollValue === 0) return false;
 
@@ -177,7 +171,6 @@ function hasValidMove(rollValue) {
 function rollAdjustment() {
   if (state.hasRolled || state.isAnimating) return;
 
-  // Aleatorio entero entre -3 y +3
   const value = Math.floor(Math.random() * 7) - 3;
   state.currentRoll = value;
   state.hasRolled = true;
@@ -197,7 +190,6 @@ function rollAdjustment() {
     rollDisplay.className = "roll-display zero";
   }
 
-  // Caso 1: El impulso es 0
   if (value === 0) {
     instruction.textContent = "Impulso 0: sin variación en los sensores. Pasando turno...";
     updateLog(`${getCurrentPlayer().name} obtuvo 0. La calibración no cambia.`);
@@ -211,7 +203,6 @@ function rollAdjustment() {
     return;
   }
 
-  // Caso 2: Ninguna perforadora puede aplicar el impulso sin salirse de -10 a +10
   if (!hasValidMove(value)) {
     instruction.textContent = `Sin jugadas válidas para ${formatSigned(value)} (límites alcanzados). Saltando turno...`;
     updateLog(
@@ -227,7 +218,6 @@ function rollAdjustment() {
     return;
   }
 
-  // Caso 3: Hay al menos una jugada válida
   if (value > 0) {
     instruction.textContent = `Impulso positivo (${formatSigned(value)}): elige una perforadora para avanzar a la derecha.`;
   } else {
@@ -246,7 +236,6 @@ function applyAdjustmentToDrill(drillIndex) {
   const prevPos = drill.position;
   const nextPos = prevPos + state.currentRoll;
 
-  // Validar que no salga de los límites del deslizador (-12 a +12)
   if (nextPos < SLIDER_MIN || nextPos > SLIDER_MAX) {
     updateLog(`⚠️ Fuera de rango: Perforadora ${drill.id} superaría el límite (${SLIDER_MIN} a +${SLIDER_MAX}).`);
     return;
@@ -255,7 +244,6 @@ function applyAdjustmentToDrill(drillIndex) {
   drill.position = nextPos;
   const player = getCurrentPlayer();
 
-  // Verificar si alcanzó el equilibrio exacto con la veta del mineral
   if (drill.position === drill.card.target) {
     state.isAnimating = true;
     player.score += 1;
@@ -268,12 +256,10 @@ function applyAdjustmentToDrill(drillIndex) {
     renderAll(drillIndex);
 
     setTimeout(() => {
-      // Reemplazar tarjeta manteniendo la posición actual del deslizador (regla original)
       drill.card = state.deck.pop() || null;
 
-      // Caso borde: si la nueva tarjeta coincide justo con la posición actual, ajustar target +1/-1
       if (drill.card && drill.card.target === drill.position) {
-        drill.card.target = drill.position >= 10 ? drill.position - 1 : drill.position + 1;
+        drill.card.target = drill.position >= SLIDER_MAX ? drill.position - 1 : drill.position + 1;
       }
 
       state.isAnimating = false;
@@ -353,20 +339,16 @@ function updateLog(message) {
 function renderAll(calibratedIndex = -1) {
   const activePlayer = getCurrentPlayer();
 
-  // Contadores superiores
   const activeCardsCount = state.drills.filter((d) => d.card !== null).length;
   document.getElementById("deck-counter").textContent = `Vetas en juego/mazo: ${state.deck.length + activeCardsCount}`;
   document.getElementById("turn-counter").textContent = `Turno: ${state.turnNumber}`;
 
-  // Nombre y color del jugador en turno
   const playerNameEl = document.getElementById("active-player-name");
   playerNameEl.textContent = activePlayer.name;
   playerNameEl.style.color = activePlayer.color.hex;
 
-  // Borde dinámico de la bitácora según el jugador en turno
   document.getElementById("action-log").style.borderLeftColor = activePlayer.color.hex;
 
-  // Marcador de jugadores con su color individual
   const scoreboard = document.getElementById("scoreboard");
   scoreboard.innerHTML = state.players
     .map((p, idx) => {
@@ -409,12 +391,17 @@ function renderDrills(calibratedIndex = -1) {
       const canApply = state.hasRolled && !state.isAnimating && state.currentRoll !== 0;
       const predictedPos = canApply ? drill.position + state.currentRoll : drill.position;
       const outOfBounds = predictedPos < SLIDER_MIN || predictedPos > SLIDER_MAX;
+      const targetSignClass = drill.card.target > 0 ? "target-pos" : "target-neg";
+      const posSignClass =
+        drill.position > 0 ? "pos-val" : drill.position < 0 ? "neg-val" : "";
 
-      // Construir escala visual de -12 a +12
       let ticksHTML = "";
       for (let n = SLIDER_MIN; n <= SLIDER_MAX; n++) {
         const classes = ["tick"];
-        if (n === 0) classes.push("zero-tick");
+        if (n < 0) classes.push("neg-zone");
+        else if (n > 0) classes.push("pos-zone");
+        else classes.push("zero-tick");
+
         if (n === drill.card.target) classes.push("target-tick");
         if (n === drill.position) {
           classes.push("active-tick");
@@ -451,7 +438,7 @@ function renderDrills(calibratedIndex = -1) {
                 <span>${drill.card.mineral.formula}</span>
               </div>
             </div>
-            <div class="target-box">
+            <div class="target-box ${targetSignClass}">
               <span class="lbl">Cota Meta</span>
               <span class="val">${formatSigned(drill.card.target)}</span>
             </div>
@@ -460,7 +447,7 @@ function renderDrills(calibratedIndex = -1) {
           <div class="slider-section">
             <div class="slider-readout">
               <span>Deslizador de Calibración:</span>
-              <span class="current-pos">Posición actual: ${formatSigned(drill.position)}</span>
+              <span class="current-pos ${posSignClass}">Posición actual: ${formatSigned(drill.position)}</span>
             </div>
             <div class="number-line">${ticksHTML}</div>
             <button

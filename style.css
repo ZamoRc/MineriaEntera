@@ -216,14 +216,6 @@ body {
   gap: 8px;
 }
 
-.player-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
 .player-chip {
   background: #0f172a;
   border: 2px solid var(--panel-border);
@@ -235,10 +227,12 @@ body {
   gap: 8px;
 }
 
-.player-chip.active-turn {
-  border-color: var(--accent-amber);
-  background: rgba(245, 158, 11, 0.15);
-  box-shadow: 0 0 10px var(--accent-amber-glow);
+.player-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .score-badge {
@@ -464,6 +458,19 @@ body {
   min-width: 86px;
 }
 
+.target-box .lbl {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  font-weight: 700;
+}
+
+.target-box .val {
+  font-size: 1.65rem;
+  font-weight: 900;
+}
+
 .target-box.target-pos {
   border-color: var(--pos-color);
   background: var(--pos-bg);
@@ -483,20 +490,8 @@ body {
 .target-box.target-neg .val {
   color: var(--neg-color);
 }
-.target-box .lbl {
-  display: block;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  color: var(--accent-amber);
-  font-weight: 700;
-}
 
-.target-box .val {
-  font-size: 1.65rem;
-  font-weight: 900;
-}
-
-/* DESLIZADOR DE CALIBRACIÓN (-12 a +12) */
+/* DESLIZADOR DE CALIBRACIÓN (-10 a +10) */
 .slider-section {
   background: #0b1120;
   border: 1px solid #293548;
@@ -512,27 +507,27 @@ body {
   font-size: 0.85rem;
 }
 
-/* Indicador de texto de posición actual */
 .current-pos {
   font-weight: 800;
   font-size: 1rem;
   color: var(--zero-color);
 }
+
 .current-pos.pos-val {
   color: var(--pos-color);
 }
+
 .current-pos.neg-val {
   color: var(--neg-color);
 }
 
 .number-line {
   display: grid;
-  grid-template-columns: repeat(25, 1fr);
+  grid-template-columns: repeat(21, 1fr);
   gap: 2px;
   margin-bottom: 10px;
 }
 
-/* Casillas base del deslizador por zona */
 .tick {
   height: 30px;
   background: #1e293b;
@@ -563,7 +558,6 @@ body {
   color: #f8fafc;
 }
 
-/* Borde de meta según signo */
 .tick.target-tick.neg-zone {
   border-color: var(--neg-color);
   color: var(--neg-color);
@@ -574,7 +568,6 @@ body {
   color: var(--pos-color);
 }
 
-/* Ficha activa (posición actual de la perforadora) */
 .tick.active-tick {
   color: #0f172a;
   font-weight: 900;
@@ -602,22 +595,6 @@ body {
   color: #0f172a;
   box-shadow: 0 0 12px rgba(34, 197, 94, 0.95);
 }
-
-.tick.target-tick {
-  border-color: var(--accent-amber);
-  color: var(--accent-amber);
-}
-
-.tick.active-tick {
-  background: #38bdf8;
-  color: #0f172a;
-  font-weight: 900;
-  transform: scale(1.12);
-  z-index: 2;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
-}
-
-
 
 .apply-btn {
   width: 100%;

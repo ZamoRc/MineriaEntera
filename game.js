@@ -56,6 +56,7 @@ const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endModal = document.getElementById("end-modal");
 
+// Botón inicial de portada -> mostrar menú
 document.getElementById("btn-show-menu").addEventListener("click", () => {
   document.getElementById("splash-start").classList.add("hidden");
   document.getElementById("menu-card").classList.remove("hidden");
@@ -312,7 +313,7 @@ function showEndScreen() {
       subtitleEl.textContent = `${winners.map((w) => w.name).join(" y ")} empataron con ${topScore} minerales.`;
     } else {
       titleEl.textContent = `🏆 ¡Ganó ${winners[0].name}!`;
-      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales extraidos.`;
+      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales calibrados.`;
     }
   }
 

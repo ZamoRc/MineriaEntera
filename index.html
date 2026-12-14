@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calibración Minera - Recta Numérica</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- PANTALLA DE INICIO -->
+  <section id="start-screen" class="screen active">
+    <div class="start-card">
+      <div class="badge-mineria">OPERACIÓN SUBTERRÁNEA</div>
+      <h1>CALIBRACIÓN DE PERFORADORAS</h1>
+      <p class="subtitle">
+        Ajusta la cota de profundidad/frecuencia de las 4 perforadoras usando el generador de impulsos (<strong>-3 a +3</strong>) para alcanzar la veta exacta de cada mineral (<strong>-10 a +10</strong>).
+      </p>
+
+      <div class="mode-selector">
+        <h2>1. Selecciona el Modo de Juego</h2>
+        <div class="mode-buttons">
+          <button id="btn-mode-solo" class="mode-btn active" data-mode="solo">
+            <span class="mode-title">⛏️ 1 Jugador (Operador)</span>
+            <span class="mode-desc">Extrae la mayor cantidad de vetas en 15 turnos.</span>
+          </button>
+          <button id="btn-mode-multi" class="mode-btn" data-mode="multi">
+            <span class="mode-title">👷 Multijugador (2 a 6)</span>
+            <span class="mode-desc">Compite por turnos para equilibrar más minerales.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuración específica según el modo -->
+      <div id="solo-config" class="config-panel">
+        <label for="solo-target">Meta de minerales a extraer:</label>
+        <select id="solo-target">
+          <option value="6">6 Minerales (Turno corto)</option>
+          <option value="10" selected>10 Minerales (Estándar)</option>
+          <option value="14">14 Minerales (Extendido)</option>
+        </select>
+      </div>
+
+      <div id="multi-config" class="config-panel hidden">
+        <label for="player-count">Cantidad de jugadores:</label>
+        <select id="player-count">
+          <option value="2">2 Jugadores</option>
+          <option value="3">3 Jugadores</option>
+          <option value="4" selected>4 Jugadores</option>
+          <option value="5">5 Jugadores</option>
+          <option value="6">6 Jugadores</option>
+        </select>
+        <label for="deck-size" style="margin-left: 12px;">Total de tarjetas:</label>
+        <select id="deck-size">
+          <option value="8">8 Minerales</option>
+          <option value="12" selected>12 Minerales</option>
+          <option value="16">16 Minerales</option>
+        </select>
+      </div>
+
+      <button id="btn-start-game" class="primary-btn">INICIAR EXCAVACIÓN</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA DE JUEGO -->
+  <section id="game-screen" class="screen">
+    <!-- Barra superior de estado -->
+    <header class="top-bar">
+      <div class="game-info">
+        <button id="btn-back-menu" class="secondary-btn">⬅ Inicio</button>
+        <span id="deck-counter" class="pill">Vetas restantes: 12</span>
+        <span id="turn-counter" class="pill">Turno: 1</span>
+      </div>
+
+      <!-- Marcador de jugadores -->
+      <div id="scoreboard" class="scoreboard"></div>
+    </header>
+
+    <!-- Panel Central de Control (Generador Aleatorio -3 a +3) -->
+    <section class="control-deck">
+      <div class="turn-banner">
+        <span class="label">TURNO ACTUAL:</span>
+        <strong id="active-player-name">Operador 1</strong>
+      </div>
+
+      <div class="generator-box">
+        <button id="btn-roll" class="roll-btn">⚡ GENERAR AJUSTE (-3 a +3)</button>
+        <div id="roll-display" class="roll-display neutral">?</div>
+        <div id="instruction-text" class="instruction-text">
+          Presiona el botón para generar un impulso de calibración.
+        </div>
+      </div>
+
+      <div class="log-box" id="action-log">
+        Listo para iniciar la calibración de perforadoras.
+      </div>
+    </section>
+
+    <!-- Grilla de 4 Perforadoras -->
+    <main id="drills-grid" class="drills-grid"></main>
+  </section>
+
+  <!-- MODAL DE FIN DE PARTIDA -->
+  <div id="end-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="badge-mineria">EXTRACCIÓN COMPLETADA</div>
+      <h2 id="winner-title">¡Misión Cumplida!</h2>
+      <p id="winner-subtitle"></p>
+      <div id="final-ranking" class="final-ranking"></div>
+      <button id="btn-restart" class="primary-btn">VOLVER A JUGAR</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

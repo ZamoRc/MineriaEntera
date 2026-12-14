@@ -250,7 +250,7 @@ function applyAdjustmentToDrill(drillIndex) {
     const extractedMineral = drill.card.mineral.name;
 
     updateLog(
-      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} ([${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)}) y extrajo ${extractedMineral}.`
+      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} (${formatSigned(prevPos)} ${formatSigned(state.currentRoll)} = ${formatSigned(nextPos)}) y extrajo ${extractedMineral}.`
     );
 
     renderAll(drillIndex);
@@ -268,7 +268,7 @@ function applyAdjustmentToDrill(drillIndex) {
     }, 1500);
   } else {
     updateLog(
-      `🔧 ${player.name} ajustó Perforadora ${drill.id}: [${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)} (Meta: ${formatSigned(drill.card.target)}).`
+      `🔧 ${player.name} ajustó Perforadora ${drill.id}: de ${formatSigned(prevPos)} a ${formatSigned(nextPos)} (Meta: ${formatSigned(drill.card.target)}).`
     );
     nextTurn();
   }
@@ -307,7 +307,7 @@ function showEndScreen() {
       subtitleEl.textContent = `${winners.map((w) => w.name).join(" y ")} empataron con ${topScore} minerales.`;
     } else {
       titleEl.textContent = `🏆 ¡Ganó ${winners[0].name}!`;
-      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales extraidos.`;
+      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales calibrados.`;
     }
   }
 

@@ -216,6 +216,14 @@ body {
   gap: 8px;
 }
 
+.player-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 .player-chip {
   background: #0f172a;
   border: 2px solid var(--panel-border);

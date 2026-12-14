@@ -33,17 +33,6 @@ body {
   padding: 16px;
 }
 
-.start-cover {
-  width: 100%;
-  max-height: 300px;
-  object-fit: cover;
-  object-position: center 22%;
-  border-radius: 12px;
-  border: 2px solid var(--accent-amber);
-  margin-bottom: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-}
-
 .screen.active {
   display: flex;
   flex-direction: column;
@@ -58,17 +47,42 @@ body {
   justify-content: center;
   align-items: center;
   background-image: linear-gradient(
-      rgba(9, 13, 22, 0.45),
-      rgba(9, 13, 22, 0.65)
+      rgba(9, 13, 22, 0.15),
+      rgba(9, 13, 22, 0.45)
     ),
     url("assets/portada.jpg");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
+  position: relative;
+}
+
+.splash-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 85vh;
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+.splash-btn {
+  font-size: 1.35rem;
+  padding: 18px 46px;
+  border-radius: 14px;
+  border: 2px solid #fef3c7;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 25px var(--accent-amber-glow);
+  animation: pulseBtn 2s infinite;
+}
+
+@keyframes pulseBtn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
 }
 
 .start-card {
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(15, 23, 42, 0.86);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 2px solid var(--accent-amber);
@@ -77,7 +91,13 @@ body {
   max-width: 640px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+  animation: fadeInMenu 0.3s ease;
+}
+
+@keyframes fadeInMenu {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .badge-mineria {

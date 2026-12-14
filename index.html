@@ -65,8 +65,9 @@
   <section id="game-screen" class="screen">
     <!-- Barra superior de estado -->
     <header class="top-bar">
-      <div class="game-info">
+     <div class="game-info">
         <button id="btn-back-menu" class="secondary-btn">⬅ Inicio</button>
+        <button id="btn-open-tutorial-game" class="secondary-btn">📖 Ayuda</button>
         <span id="deck-counter" class="pill">Vetas restantes: 12</span>
         <span id="turn-counter" class="pill">Turno: 1</span>
       </div>
@@ -109,7 +110,12 @@
       <button id="btn-restart" class="primary-btn">VOLVER A JUGAR</button>
     </div>
   </div>
-
+  
+<div class="start-actions">
+        <button id="btn-open-tutorial-start" class="secondary-btn tutorial-trigger">📖 Cómo Jugar</button>
+        <button id="btn-start-game" class="primary-btn">INICIAR EXCAVACIÓN</button>
+      </div>
+  
   <!-- MODAL DE TUTORIAL INTERACTIVO -->
   <div id="tutorial-modal" class="modal hidden">
     <div class="modal-content tutorial-card">

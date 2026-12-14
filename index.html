@@ -21,13 +21,17 @@
         <div class="mode-buttons">
           <button id="btn-mode-solo" class="mode-btn active" data-mode="solo">
             <span class="mode-title">⛏️ 1 Jugador (Operador)</span>
-            <span class="mode-desc">Extrae la mayor cantidad de vetas en 15 turnos.</span>
+            <span class="mode-desc">Extrae la mayor cantidad de vetas en el menor número de turnos.</span>
           </button>
           <button id="btn-mode-multi" class="mode-btn" data-mode="multi">
             <span class="mode-title">👷 Multijugador (2 a 6)</span>
             <span class="mode-desc">Compite por turnos para equilibrar más minerales.</span>
           </button>
         </div>
+
+        <button id="btn-open-tutorial-start" class="secondary-btn tutorial-wide-btn">
+          📖 Cómo Jugar
+        </button>
       </div>
 
       <!-- Configuración específica según el modo -->
@@ -65,9 +69,8 @@
   <section id="game-screen" class="screen">
     <!-- Barra superior de estado -->
     <header class="top-bar">
-     <div class="game-info">
+      <div class="game-info">
         <button id="btn-back-menu" class="secondary-btn">⬅ Inicio</button>
-        <button id="btn-open-tutorial-game" class="secondary-btn">📖 Ayuda</button>
         <span id="deck-counter" class="pill">Vetas restantes: 12</span>
         <span id="turn-counter" class="pill">Turno: 1</span>
       </div>
@@ -110,12 +113,7 @@
       <button id="btn-restart" class="primary-btn">VOLVER A JUGAR</button>
     </div>
   </div>
-  
-<div class="start-actions">
-        <button id="btn-open-tutorial-start" class="secondary-btn tutorial-trigger">📖 Cómo Jugar</button>
-        <button id="btn-start-game" class="primary-btn">INICIAR EXCAVACIÓN</button>
-      </div>
-  
+
   <!-- MODAL DE TUTORIAL INTERACTIVO -->
   <div id="tutorial-modal" class="modal hidden">
     <div class="modal-content tutorial-card">
@@ -135,6 +133,7 @@
       </div>
     </div>
   </div>
+
   <script src="game.js"></script>
 </body>
 </html>

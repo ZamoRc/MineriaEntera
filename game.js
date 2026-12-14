@@ -153,6 +153,17 @@ function resetRollUI() {
   instruction.textContent = "Presiona el botón para generar un impulso entre -3 y +3.";
 }
 
+// Verifica si existe al menos una perforadora activa que pueda aplicar el impulso sin salirse del rango
+function hasValidMove(rollValue) {
+  if (rollValue === 0) return false;
+
+  return state.drills.some((drill) => {
+    if (!drill.card) return false;
+    const nextPos = drill.position + rollValue;
+    return nextPos >= SLIDER_MIN && nextPos <= SLIDER_MAX;
+  });
+}
+
 function rollAdjustment() {
   if (state.hasRolled || state.isAnimating) return;
 
@@ -170,12 +181,14 @@ function rollAdjustment() {
 
   if (value > 0) {
     rollDisplay.className = "roll-display positive";
-    instruction.textContent = `Impulso positivo (${formatSigned(value)}): elige una perforadora para avanzar a la derecha.`;
   } else if (value < 0) {
     rollDisplay.className = "roll-display negative";
-    instruction.textContent = `Impulso negativo (${formatSigned(value)}): elige una perforadora para retroceder a la izquierda.`;
   } else {
     rollDisplay.className = "roll-display zero";
+  }
+
+  // Caso 1: El impulso es 0
+  if (value === 0) {
     instruction.textContent = "Impulso 0: sin variación en los sensores. Pasando turno...";
     updateLog(`${getCurrentPlayer().name} obtuvo 0. La calibración no cambia.`);
     renderDrills();
@@ -184,8 +197,31 @@ function rollAdjustment() {
     setTimeout(() => {
       state.isAnimating = false;
       nextTurn();
-    }, 1400);
+    }, 1500);
     return;
+  }
+
+  // Caso 2: Ninguna perforadora puede aplicar el impulso sin salirse de -10 a +10
+  if (!hasValidMove(value)) {
+    instruction.textContent = `Sin jugadas válidas para ${formatSigned(value)} (límites alcanzados). Saltando turno...`;
+    updateLog(
+      `⚠️ ${getCurrentPlayer().name} obtuvo ${formatSigned(value)}, pero ninguna perforadora tiene margen disponible. Se salta el turno.`
+    );
+    renderDrills();
+
+    state.isAnimating = true;
+    setTimeout(() => {
+      state.isAnimating = false;
+      nextTurn();
+    }, 1800);
+    return;
+  }
+
+  // Caso 3: Hay al menos una jugada válida
+  if (value > 0) {
+    instruction.textContent = `Impulso positivo (${formatSigned(value)}): elige una perforadora para avanzar a la derecha.`;
+  } else {
+    instruction.textContent = `Impulso negativo (${formatSigned(value)}): elige una perforadora para retroceder a la izquierda.`;
   }
 
   renderDrills();

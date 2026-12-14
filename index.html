@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calibración de Perforadoras: Aventura Subterránea con Números Enteros</title>
+  <title>Calibración de Perforadoras - Aventura Subterránea con Números Enteros</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- PANTALLA DE INICIO -->
   <section id="start-screen" class="screen active">
-    <div class="start-card">
-      <div class="badge-mineria">OPERACIÓN SUBTERRÁNEA</div>
+    <!-- PASO 1: SOLO PORTADA Y BOTÓN EMPEZAR -->
+    <div id="splash-start" class="splash-overlay">
+      <button id="btn-show-menu" class="primary-btn splash-btn">⛏️ EMPEZAR</button>
+    </div>
+
+    <!-- PASO 2: MENÚ DE CONFIGURACIÓN (OCULTO AL INICIO) -->
+    <div id="menu-card" class="start-card hidden">
+      <div class="badge-mineria">OPERACIÓN SUBTERRÁNEA • RECTA NUMÉRICA</div>
       <h1>CALIBRACIÓN DE PERFORADORAS</h1>
       <p class="subtitle">
         Ajusta la cota de profundidad/frecuencia de las 4 perforadoras usando el generador de impulsos (<strong>-3 a +3</strong>) para alcanzar la veta exacta de cada mineral (<strong>-10 a +10</strong>).

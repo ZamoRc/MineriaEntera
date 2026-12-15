@@ -47,6 +47,7 @@ const state = {
   deck: [],
   drills: [],
   currentRoll: null,
+  isSubtracting: false,
   hasRolled: false,
   isAnimating: false
 };
@@ -55,6 +56,7 @@ const state = {
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endModal = document.getElementById("end-modal");
+const toggleOpBtn = document.getElementById("btn-toggle-op");
 
 // Botón inicial de portada -> mostrar menú
 document.getElementById("btn-show-menu").addEventListener("click", () => {
@@ -87,9 +89,55 @@ document.getElementById("btn-restart").addEventListener("click", () => {
 
 document.getElementById("btn-roll").addEventListener("click", rollAdjustment);
 
+// Alternar entre Sumar o Restar (Invertir signo) en modo individual
+toggleOpBtn.addEventListener("click", () => {
+  if (state.mode !== "solo" || !state.hasRolled || state.isAnimating || state.currentRoll === 0) return;
+  state.isSubtracting = !state.isSubtracting;
+  updateOpToggleUI();
+  updateInstructionForRoll();
+  renderDrills();
+});
+
 function formatSigned(num) {
   if (num > 0) return `+${num}`;
   return `${num}`;
+}
+
+function getEffectiveDelta() {
+  if (state.currentRoll === null) return 0;
+  return state.mode === "solo" && state.isSubtracting ? -state.currentRoll : state.currentRoll;
+}
+
+function updateOpToggleUI() {
+  if (state.mode !== "solo") {
+    toggleOpBtn.classList.add("hidden");
+    return;
+  }
+
+  toggleOpBtn.classList.remove("hidden");
+  toggleOpBtn.disabled = !state.hasRolled || state.isAnimating || state.currentRoll === 0;
+
+  if (state.isSubtracting) {
+    toggleOpBtn.classList.add("subtract-active");
+    toggleOpBtn.textContent = "➖ MODO: RESTAR (Signo invertido)";
+  } else {
+    toggleOpBtn.classList.remove("subtract-active");
+    toggleOpBtn.textContent = "➕ MODO: SUMAR (Invertir signo)";
+  }
+}
+
+function updateInstructionForRoll() {
+  const instruction = document.getElementById("instruction-text");
+  const delta = getEffectiveDelta();
+  const rawStr = formatSigned(state.currentRoll);
+
+  if (state.mode === "solo" && state.isSubtracting) {
+    instruction.textContent = `Restando [${rawStr}] → desplazamiento efectivo de ${formatSigned(delta)}. Elige una perforadora.`;
+  } else if (delta > 0) {
+    instruction.textContent = `Impulso positivo (${formatSigned(delta)}): elige una perforadora para avanzar a la derecha.`;
+  } else {
+    instruction.textContent = `Impulso negativo (${formatSigned(delta)}): elige una perforadora para retroceder a la izquierda.`;
+  }
 }
 
 function buildDeck(totalCards) {
@@ -134,6 +182,7 @@ function initGame() {
   state.turnNumber = 1;
   state.deck = buildDeck(totalCards);
   state.currentRoll = null;
+  state.isSubtracting = false;
   state.hasRolled = false;
   state.isAnimating = false;
 
@@ -153,6 +202,7 @@ function initGame() {
 
 function resetRollUI() {
   state.currentRoll = null;
+  state.isSubtracting = false;
   state.hasRolled = false;
   const rollBtn = document.getElementById("btn-roll");
   const rollDisplay = document.getElementById("roll-display");
@@ -162,6 +212,7 @@ function resetRollUI() {
   rollDisplay.textContent = "?";
   rollDisplay.className = "roll-display neutral";
   instruction.textContent = "Presiona el botón para generar un impulso entre -3 y +3.";
+  updateOpToggleUI();
 }
 
 function hasValidMove(rollValue) {
@@ -169,8 +220,16 @@ function hasValidMove(rollValue) {
 
   return state.drills.some((drill) => {
     if (!drill.card) return false;
-    const nextPos = drill.position + rollValue;
-    return nextPos >= SLIDER_MIN && nextPos <= SLIDER_MAX;
+    const sumPos = drill.position + rollValue;
+    const canSum = sumPos >= SLIDER_MIN && sumPos <= SLIDER_MAX;
+
+    if (state.mode === "solo") {
+      const subPos = drill.position - rollValue;
+      const canSub = subPos >= SLIDER_MIN && subPos <= SLIDER_MAX;
+      return canSum || canSub;
+    }
+
+    return canSum;
   });
 }
 
@@ -179,6 +238,7 @@ function rollAdjustment() {
 
   const value = Math.floor(Math.random() * 7) - 3;
   state.currentRoll = value;
+  state.isSubtracting = false;
   state.hasRolled = true;
 
   const rollBtn = document.getElementById("btn-roll");
@@ -195,6 +255,8 @@ function rollAdjustment() {
   } else {
     rollDisplay.className = "roll-display zero";
   }
+
+  updateOpToggleUI();
 
   if (value === 0) {
     instruction.textContent = "Impulso 0: sin variación en los sensores. Pasando turno...";
@@ -224,12 +286,7 @@ function rollAdjustment() {
     return;
   }
 
-  if (value > 0) {
-    instruction.textContent = `Impulso positivo (${formatSigned(value)}): elige una perforadora para avanzar a la derecha.`;
-  } else {
-    instruction.textContent = `Impulso negativo (${formatSigned(value)}): elige una perforadora para retroceder a la izquierda.`;
-  }
-
+  updateInstructionForRoll();
   renderDrills();
 }
 
@@ -240,7 +297,8 @@ function applyAdjustmentToDrill(drillIndex) {
   if (!drill || !drill.card) return;
 
   const prevPos = drill.position;
-  const nextPos = prevPos + state.currentRoll;
+  const effectiveDelta = getEffectiveDelta();
+  const nextPos = prevPos + effectiveDelta;
 
   if (nextPos < SLIDER_MIN || nextPos > SLIDER_MAX) {
     updateLog(`⚠️ Fuera de rango: Perforadora ${drill.id} superaría el límite (${SLIDER_MIN} a +${SLIDER_MAX}).`);
@@ -249,14 +307,17 @@ function applyAdjustmentToDrill(drillIndex) {
 
   drill.position = nextPos;
   const player = getCurrentPlayer();
+  const opSymbol = state.mode === "solo" && state.isSubtracting ? "-" : "+";
+  const operationText = `[${formatSigned(prevPos)}] ${opSymbol} [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)}`;
 
   if (drill.position === drill.card.target) {
     state.isAnimating = true;
+    updateOpToggleUI();
     player.score += 1;
     const extractedMineral = drill.card.mineral.name;
 
     updateLog(
-      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} ([${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)}) y extrajo ${extractedMineral}.`
+      `✅ ¡VETA EXTRAÍDA! ${player.name} calibró Perforadora ${drill.id} (${operationText}) y extrajo ${extractedMineral}.`
     );
 
     renderAll(drillIndex);
@@ -274,7 +335,7 @@ function applyAdjustmentToDrill(drillIndex) {
     }, 1500);
   } else {
     updateLog(
-      `🔧 ${player.name} ajustó Perforadora ${drill.id}: [${formatSigned(prevPos)}] + [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)} (Meta: ${formatSigned(drill.card.target)}).`
+      `🔧 ${player.name} ajustó Perforadora ${drill.id}: ${operationText} (Meta: ${formatSigned(drill.card.target)}).`
     );
     nextTurn();
   }
@@ -378,6 +439,8 @@ function renderAll(calibratedIndex = -1) {
 
 function renderDrills(calibratedIndex = -1) {
   const grid = document.getElementById("drills-grid");
+  const effectiveDelta = getEffectiveDelta();
+  const isSub = state.mode === "solo" && state.isSubtracting;
 
   grid.innerHTML = state.drills
     .map((drill, idx) => {
@@ -395,7 +458,7 @@ function renderDrills(calibratedIndex = -1) {
 
       const isMatched = drill.position === drill.card.target || idx === calibratedIndex;
       const canApply = state.hasRolled && !state.isAnimating && state.currentRoll !== 0;
-      const predictedPos = canApply ? drill.position + state.currentRoll : drill.position;
+      const predictedPos = canApply ? drill.position + effectiveDelta : drill.position;
       const outOfBounds = predictedPos < SLIDER_MIN || predictedPos > SLIDER_MAX;
       const targetSignClass = drill.card.target > 0 ? "target-pos" : "target-neg";
       const posSignClass =
@@ -422,8 +485,11 @@ function renderDrills(calibratedIndex = -1) {
         if (outOfBounds) {
           btnLabel = `Fuera de límite (${formatSigned(predictedPos)})`;
         } else {
-          btnClass += state.currentRoll > 0 ? " ready-pos" : " ready-neg";
-          btnLabel = `Aplicar ${formatSigned(state.currentRoll)} → Ir a ${formatSigned(predictedPos)}`;
+          btnClass += effectiveDelta > 0 ? " ready-pos" : " ready-neg";
+          const opLabel = isSub
+            ? `Restar [${formatSigned(state.currentRoll)}]`
+            : `Sumar [${formatSigned(state.currentRoll)}]`;
+          btnLabel = `${opLabel} → Ir a ${formatSigned(predictedPos)}`;
         }
       }
 
@@ -496,14 +562,14 @@ const TUTORIAL_STEPS = [
     `
   },
   {
-    title: "3. Suma de Enteros en el Deslizador",
+    title: "3. Suma y Resta de Enteros en el Deslizador",
     body: `
-      <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. La nueva posición se calcula sumando el valor actual más el impulso obtenido:</p>
+      <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. En el <strong>modo 1 Jugador</strong> también puedes presionar <strong>Invertir signo</strong> para restar el impulso:</p>
       <div class="tut-example-box">
-        <div>Ejemplo 1 (en zona positiva):</div>
-        <span class="tut-math">[+4] + [+3] = +7</span>
-        <div style="margin-top:10px;">Ejemplo 2 (combinando signos):</div>
-        <span class="tut-math" style="color:#fb923c;">[+2] + [-3] = -1</span>
+        <div>Suma de enteros:</div>
+        <span class="tut-math">[+4] + [+3] = +7 &nbsp;|&nbsp; [+2] + [-3] = -1</span>
+        <div style="margin-top:10px;">Resta de enteros (Modo 1 Jugador):</div>
+        <span class="tut-math" style="color:#fb7185;">[+2] - [-4] = +6</span>
       </div>
     `
   },

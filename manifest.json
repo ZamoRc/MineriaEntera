@@ -1,0 +1,20 @@
+{
+  "name": "Calibración de Perforadoras: Números Enteros",
+  "short_name": "El Teniente",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "assets/Cobre.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/Cobre.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

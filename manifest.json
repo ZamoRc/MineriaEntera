@@ -4,7 +4,7 @@
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
-  "theme_color": "#f59e0b",
+  "theme_color": "#090d16",
   "icons": [
     {
       "src": "assets/Cobre.png",

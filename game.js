@@ -236,7 +236,14 @@ function hasValidMove(rollValue) {
 function rollAdjustment() {
   if (state.hasRolled || state.isAnimating) return;
 
-  const value = Math.floor(Math.random() * 7) - 3;
+  let value = 0;
+  if (state.mode === "solo") {
+    const nonZeroRolls = [-3, -2, -1, 1, 2, 3];
+    value = nonZeroRolls[Math.floor(Math.random() * nonZeroRolls.length)];
+  } else {
+    value = Math.floor(Math.random() * 7) - 3;
+  }
+
   state.currentRoll = value;
   state.isSubtracting = false;
   state.hasRolled = true;

@@ -574,7 +574,8 @@ const TUTORIAL_STEPS = [
       <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. En el <strong>modo 1 Jugador</strong> también puedes presionar <strong>Invertir signo</strong> para restar el impulso:</p>
       <div class="tut-example-box">
         <div>Suma de enteros:</div>
-        <span class="tut-math">[+4] + [+3] = +7 &nbsp;|&nbsp; [+2] + [-3] = -1</span>
+        <span class="tut-math">[+4] + [+3] = +7</span>
+        <span class="tut-math">[+2] + [-3] = -1</span>
         <div style="margin-top:10px;">Resta de enteros (Modo 1 Jugador):</div>
         <span class="tut-math" style="color:#fb7185;">[+2] - [-4] = +6</span>
       </div>

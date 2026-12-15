@@ -22,6 +22,7 @@
 }
 
 body {
+  background-color: #090d16;
   background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
   color: var(--text-main);
   min-height: 100vh;

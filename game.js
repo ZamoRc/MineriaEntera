@@ -122,7 +122,7 @@ function updateOpToggleUI() {
     toggleOpBtn.textContent = "➖ MODO: RESTAR (Signo invertido)";
   } else {
     toggleOpBtn.classList.remove("subtract-active");
-    toggleOpBtn.textContent = "➕ MODO: SUMAR (Invertir signo)";
+    toggleOpBtn.textContent = "➕ MODO: SUMAR";
   }
 }
 
@@ -381,7 +381,7 @@ function showEndScreen() {
       subtitleEl.textContent = `${winners.map((w) => w.name).join(" y ")} empataron con ${topScore} minerales.`;
     } else {
       titleEl.textContent = `🏆 ¡Ganó ${winners[0].name}!`;
-      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales calibrados.`;
+      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales extraidos.`;
     }
   }
 

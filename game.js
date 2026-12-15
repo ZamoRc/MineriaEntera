@@ -1,3 +1,86 @@
+// ==========================================
+// SISTEMA DE SONIDOS SINTETIZADOS (WEB AUDIO API)
+// ==========================================
+const SoundFX = {
+  ctx: null,
+  muted: false,
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+
+  playTone(freq, type, duration, delay = 0, volume = 0.15) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+
+  click() {
+    this.playTone(520, "triangle", 0.06, 0, 0.1);
+  },
+
+  toggleOp(isSub) {
+    this.playTone(isSub ? 380 : 620, "sine", 0.1, 0, 0.12);
+  },
+
+  roll(value) {
+    if (value > 0) {
+      this.playTone(440, "sine", 0.08, 0, 0.12);
+      this.playTone(580, "sine", 0.12, 0.07, 0.14);
+    } else if (value < 0) {
+      this.playTone(440, "sine", 0.08, 0, 0.12);
+      this.playTone(310, "sine", 0.12, 0.07, 0.14);
+    } else {
+      this.playTone(260, "triangle", 0.18, 0, 0.12);
+    }
+  },
+
+  drillMove() {
+    this.playTone(190, "sawtooth", 0.09, 0, 0.09);
+    this.playTone(240, "triangle", 0.08, 0.05, 0.08);
+  },
+
+  extractSuccess() {
+    this.playTone(523.25, "triangle", 0.12, 0, 0.16);    // Do5
+    this.playTone(659.25, "triangle", 0.12, 0.09, 0.16); // Mi5
+    this.playTone(783.99, "triangle", 0.12, 0.18, 0.16); // Sol5
+    this.playTone(1046.5, "sine", 0.28, 0.27, 0.18);     // Do6
+  },
+
+  warning() {
+    this.playTone(210, "sawtooth", 0.14, 0, 0.1);
+    this.playTone(175, "sawtooth", 0.18, 0.12, 0.1);
+  },
+
+  victory() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+    notes.forEach((n, i) => this.playTone(n, "triangle", 0.2, times[i], 0.16));
+  }
+};
+
 // Catálogo con tus 4 minerales e imágenes locales
 const MINERAL_TYPES = [
   {
@@ -57,9 +140,20 @@ const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endModal = document.getElementById("end-modal");
 const toggleOpBtn = document.getElementById("btn-toggle-op");
+const toggleSoundBtn = document.getElementById("btn-toggle-sound");
+
+// Botón de silencio
+if (toggleSoundBtn) {
+  toggleSoundBtn.addEventListener("click", () => {
+    SoundFX.muted = !SoundFX.muted;
+    toggleSoundBtn.textContent = SoundFX.muted ? "🔇" : "🔊";
+    if (!SoundFX.muted) SoundFX.click();
+  });
+}
 
 // Botón inicial de portada -> mostrar menú
 document.getElementById("btn-show-menu").addEventListener("click", () => {
+  SoundFX.click();
   document.getElementById("splash-start").classList.add("hidden");
   document.getElementById("menu-card").classList.remove("hidden");
 });
@@ -67,6 +161,7 @@ document.getElementById("btn-show-menu").addEventListener("click", () => {
 // Selección de modo en pantalla de inicio
 document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
+    SoundFX.click();
     document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.mode = btn.dataset.mode;
@@ -76,12 +171,19 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
   });
 });
 
-document.getElementById("btn-start-game").addEventListener("click", initGame);
+document.getElementById("btn-start-game").addEventListener("click", () => {
+  SoundFX.click();
+  initGame();
+});
+
 document.getElementById("btn-back-menu").addEventListener("click", () => {
+  SoundFX.click();
   gameScreen.classList.remove("active");
   startScreen.classList.add("active");
 });
+
 document.getElementById("btn-restart").addEventListener("click", () => {
+  SoundFX.click();
   endModal.classList.add("hidden");
   gameScreen.classList.remove("active");
   startScreen.classList.add("active");
@@ -93,6 +195,7 @@ document.getElementById("btn-roll").addEventListener("click", rollAdjustment);
 toggleOpBtn.addEventListener("click", () => {
   if (state.mode !== "solo" || !state.hasRolled || state.isAnimating || state.currentRoll === 0) return;
   state.isSubtracting = !state.isSubtracting;
+  SoundFX.toggleOp(state.isSubtracting);
   updateOpToggleUI();
   updateInstructionForRoll();
   renderDrills();
@@ -266,6 +369,7 @@ function rollAdjustment() {
   updateOpToggleUI();
 
   if (value === 0) {
+    SoundFX.roll(0);
     instruction.textContent = "Impulso 0: sin variación en los sensores. Pasando turno...";
     updateLog(`${getCurrentPlayer().name} obtuvo 0. La calibración no cambia.`);
     renderDrills();
@@ -279,6 +383,7 @@ function rollAdjustment() {
   }
 
   if (!hasValidMove(value)) {
+    SoundFX.warning();
     instruction.textContent = `Sin jugadas válidas para ${formatSigned(value)} (límites alcanzados). Saltando turno...`;
     updateLog(
       `⚠️ ${getCurrentPlayer().name} obtuvo ${formatSigned(value)}, pero ninguna perforadora tiene margen disponible. Se salta el turno.`
@@ -293,6 +398,7 @@ function rollAdjustment() {
     return;
   }
 
+  SoundFX.roll(value);
   updateInstructionForRoll();
   renderDrills();
 }
@@ -308,6 +414,7 @@ function applyAdjustmentToDrill(drillIndex) {
   const nextPos = prevPos + effectiveDelta;
 
   if (nextPos < SLIDER_MIN || nextPos > SLIDER_MAX) {
+    SoundFX.warning();
     updateLog(`⚠️ Fuera de rango: Perforadora ${drill.id} superaría el límite (${SLIDER_MIN} a +${SLIDER_MAX}).`);
     return;
   }
@@ -318,6 +425,7 @@ function applyAdjustmentToDrill(drillIndex) {
   const operationText = `[${formatSigned(prevPos)}] ${opSymbol} [${formatSigned(state.currentRoll)}] = ${formatSigned(nextPos)}`;
 
   if (drill.position === drill.card.target) {
+    SoundFX.extractSuccess();
     state.isAnimating = true;
     updateOpToggleUI();
     player.score += 1;
@@ -341,6 +449,7 @@ function applyAdjustmentToDrill(drillIndex) {
       nextTurn();
     }, 1500);
   } else {
+    SoundFX.drillMove();
     updateLog(
       `🔧 ${player.name} ajustó Perforadora ${drill.id}: ${operationText} (Meta: ${formatSigned(drill.card.target)}).`
     );
@@ -365,6 +474,7 @@ function checkGameOver() {
 }
 
 function showEndScreen() {
+  SoundFX.victory();
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
   const titleEl = document.getElementById("winner-title");
   const subtitleEl = document.getElementById("winner-subtitle");
@@ -378,10 +488,10 @@ function showEndScreen() {
     const winners = sorted.filter((p) => p.score === topScore);
     if (winners.length > 1) {
       titleEl.textContent = "¡Empate en la Mina!";
-      subtitleEl.textContent = `${winners.map((w) => w.name).join(" y ")} empataron con ${topScore} minerales.`;
+      subtitleEl.textContent = `${winners.map((w) => w.name).join(" y ")} empataron con ${topScore} minerales extraídos.`;
     } else {
       titleEl.textContent = `🏆 ¡Ganó ${winners[0].name}!`;
-      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales extraidos.`;
+      subtitleEl.textContent = `Lideró la extracción con ${topScore} minerales extraídos.`;
     }
   }
 
@@ -393,7 +503,7 @@ function showEndScreen() {
           <span class="player-dot" style="background:${p.color.hex}"></span>
           #${i + 1} ${p.name}
         </span>
-        <span>⛏️ ${p.score} minerales</span>
+        <span>⛏️ ${p.score} minerales extraídos</span>
       </div>
     `
     )
@@ -571,7 +681,7 @@ const TUTORIAL_STEPS = [
   {
     title: "3. Suma y Resta de Enteros en el Deslizador",
     body: `
-      <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. En el <strong>modo 1 Jugador</strong> también puedes presionar <strong>Invertir signo</strong> para restar el impulso:</p>
+      <p>Elige <strong>una sola perforadora</strong> para aplicar el impulso. En el <strong>modo 1 Jugador</strong> también puedes presionar <strong>Modo: Sumar</strong> para cambiar a <strong>Restar (Signo invertido)</strong>:</p>
       <div class="tut-example-box">
         <div>Suma de enteros:</div>
         <span class="tut-math">[+4] + [+3] = +7</span>
@@ -596,12 +706,14 @@ let currentTutStep = 0;
 const tutorialModal = document.getElementById("tutorial-modal");
 
 function openTutorial() {
+  SoundFX.click();
   currentTutStep = 0;
   renderTutorialStep();
   tutorialModal.classList.remove("hidden");
 }
 
 function closeTutorial() {
+  SoundFX.click();
   tutorialModal.classList.add("hidden");
 }
 
@@ -633,6 +745,7 @@ document.getElementById("btn-close-tutorial").addEventListener("click", closeTut
 
 document.getElementById("btn-tut-prev").addEventListener("click", () => {
   if (currentTutStep > 0) {
+    SoundFX.click();
     currentTutStep--;
     renderTutorialStep();
   }
@@ -640,6 +753,7 @@ document.getElementById("btn-tut-prev").addEventListener("click", () => {
 
 document.getElementById("btn-tut-next").addEventListener("click", () => {
   if (currentTutStep < TUTORIAL_STEPS.length - 1) {
+    SoundFX.click();
     currentTutStep++;
     renderTutorialStep();
   } else {

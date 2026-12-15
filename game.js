@@ -122,7 +122,7 @@ function updateOpToggleUI() {
     toggleOpBtn.textContent = "➖ MODO: RESTAR (Signo invertido)";
   } else {
     toggleOpBtn.classList.remove("subtract-active");
-    toggleOpBtn.textContent = "➕ MODO: SUMAR (Invertir signo)";
+    toggleOpBtn.textContent = "➕ MODO: SUMAR";
   }
 }
 
